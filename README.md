@@ -9,9 +9,25 @@ pnpm install
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Choose **Play demo track**, browse for an audio file, or drop one anywhere on the screen. Files play locally in your browser and are never uploaded.
+Open [localhost:3000](http://localhost:3000). **Loser — Tame Impala** is selected by default; press play to begin. Choose **Songs** for the library, browse for an audio file, or drop one anywhere on the screen. Files you browse or drop play locally in your browser and are never uploaded. If the library is empty, the welcome screen offers a demo track.
 
 Move over the bottom of the building to reveal playback controls. Controls also appear on keyboard focus, on touch devices, and while paused. Use the seek and volume sliders with the mouse or keyboard; press Space or Enter on the play/pause button.
+
+## Add your songs
+
+Put your audio files directly in `public/nightfm/tracks/`. The song picker discovers them automatically; no playlist file or code changes are needed. Ten tracks works, and there is no fixed limit.
+
+```text
+public/nightfm/tracks/
+  01 - Artist - Song Title.mp3
+  02 - Another Artist - Another Song.mp3
+```
+
+MP3 and WAV are the safest choices. M4A, AAC, OGG, Opus, FLAC, and WebM files are also listed; playback depends on the browser's codec support. Titles and artists come from filenames: `Artist - Song Title.mp3` displays **Song Title** by **Artist**. A leading number is optional and controls playback order; a filename without an artist displays just its title. Embedded audio tags are not read. Folders, hidden files, and non-audio files are ignored.
+
+Refresh the page after adding songs locally. For a deployed app, rebuild and redeploy with the audio files included. The first song in filename order is selected on page load, paused until you press play. Library songs use the same reactive windows, seek and volume controls as local files. Previous/next buttons switch songs, and playback advances to the next song until the end of the library.
+
+The current library contains six user-supplied tracks: **Loser**, **Do I Wanna Know**, **Dracula**, **Have a Cigar**, **Knee Socks**, and **Losing My Religion**. Files in this folder are public when deployed, so include songs you have permission to share.
 
 ## Checks
 

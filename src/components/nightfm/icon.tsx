@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-type IconName = "music" | "upload" | "arrow" | "play" | "pause" | "volume" | "muted" | "close";
+type IconName = "music" | "upload" | "arrow" | "play" | "pause" | "volume" | "muted" | "close" | "library" | "previous" | "next";
 
 const paths: Record<IconName, ReactNode> = {
   music: <><path d="M9 18V5l12-2v13M9 9l12-2" /><ellipse cx="6" cy="18" rx="3" ry="3" /><ellipse cx="18" cy="16" rx="3" ry="3" /></>,
@@ -11,6 +11,9 @@ const paths: Record<IconName, ReactNode> = {
   volume: <path d="m11 4-6 5H2v6h3l6 5V4ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />,
   muted: <path d="m11 4-6 5H2v6h3l6 5V4Zm5 5 6 6m0-6-6 6" />,
   close: <path d="m6 6 12 12M6 18 18 6" />,
+  library: <path d="M4 6h16M4 12h16M4 18h10" />,
+  previous: <path d="M5 5v14m14-14L8 12l11 7Z" fill="currentColor" />,
+  next: <path d="M19 5v14M5 5l11 7-11 7Z" fill="currentColor" />,
 };
 
 export function Icon({ name, className = "" }: { name: IconName; className?: string }) {

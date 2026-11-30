@@ -6,6 +6,8 @@ type AudioContextWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
 };
 
+type InitialTrack = { src: string; name: string };
+
 export interface AudioEngine {
   audioRef: RefObject<HTMLAudioElement | null>;
   analyserRef: RefObject<AnalyserNode | null>;
@@ -40,19 +42,20 @@ function playbackMessage(error: unknown): string | null {
     : "Something interrupted playback. Please try again.";
 }
 
-export function useAudioEngine(): AudioEngine {
+export function useAudioEngine(initialTrack?: InitialTrack): AudioEngine {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const initialTrackRef = useRef(initialTrack);
   const analyserRef = useRef<AnalyserNode>(null);
   const contextRef = useRef<AudioContext | null>(null);
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
   const gainRef = useRef<GainNode | null>(null);
-  const urlRef = useRef<string | null>(null);
+  const urlRef = useRef<string | null>(initialTrack?.src ?? null);
   const volumeRef = useRef(1);
   const requestRef = useRef(0);
   const mountedRef = useRef(false);
 
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [trackName, setTrackName] = useState("");
+  const [audioUrl, setAudioUrl] = useState<string | null>(initialTrack?.src ?? null);
+  const [trackName, setTrackName] = useState(initialTrack?.name ?? "");
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -252,6 +255,15 @@ export function useAudioEngine(): AudioEngine {
     audio.addEventListener("timeupdate", updateProgress);
     audio.addEventListener("waiting", handleWaiting);
     audio.addEventListener("error", handleError);
+
+    // Prepare the default track's metadata without creating an AudioContext or
+    // playing sound. This also restores the source after Strict Mode cleanup.
+    const initial = initialTrackRef.current;
+    if (initial) {
+      urlRef.current = initial.src;
+      audio.src = initial.src;
+      audio.load();
+    }
 
     return () => {
       mountedRef.current = false;
