@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# nightFM
 
-## Getting Started
+A single-screen music visualizer: apartment windows light up to the bass, vocals, and percussion in your music.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+```sh
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). Choose **Play demo track**, browse for an audio file, or drop one anywhere on the screen. Files play locally in your browser and are never uploaded.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Move over the bottom of the building to reveal playback controls. Controls also appear on keyboard focus, on touch devices, and while paused. Use the seek and volume sliders with the mouse or keyboard; press Space or Enter on the play/pause button.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```sh
+pnpm test
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+```
 
-To learn more about Next.js, take a look at the following resources:
+The focused tests use Node's built-in test runner and require Node 24 or later. They cover grid geometry, beat detection, frame-rate-independent decay, reduced-motion limits, stable room selection, time formatting, and audio-file validation.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Assets
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `public/nightfm/windows.webp`: original AI-generated room atlas, made with the built-in imagegen tool. Its first seven rows contain 56 lit rooms; its last row contains dark windows. The prompt is preserved in `scripts/window-atlas.prompt.txt`. If the atlas cannot load, the app draws seeded procedural rooms instead.
+- `public/nightfm/demo.mp3`: **After Hours — nightFM**, an original, sample-free, 60-second instrumental at 96 BPM. Regenerate it with `python3 scripts/generate-demo.py` (Python 3 and ffmpeg required).
+- `src/app/icon.svg`: original window favicon.
 
-## Deploy on Vercel
+The reference app's images and audio are not used. Audio playback uses one persistent media element and a lazily initialized Web Audio graph. The visualizer uses a 2D canvas with a retina backing buffer, suspends work in hidden tabs, and reduces window bursts for `prefers-reduced-motion`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with Next.js 16, React 19, TypeScript, and Tailwind CSS 4. No server, account, or API key is required.
