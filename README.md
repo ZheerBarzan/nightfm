@@ -9,7 +9,9 @@ pnpm install
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). **Loser — Tame Impala** is selected by default; press play to begin. Choose **Songs** for the library, browse for an audio file, or drop one anywhere on the screen. Files you browse or drop play locally in your browser and are never uploaded. If the library is empty, the welcome screen offers a demo track.
+Open [localhost:3000](http://localhost:3000). **Loser — Tame Impala** is selected by default. Press play to begin. Choose **Songs** for the library, browse for an audio file, or drop one anywhere on the screen. If the library is empty, the welcome screen offers a demo track.
+
+Files you browse or drop play locally in your browser and are never uploaded. The player rejects playlists such as M3U and PLS because they can reference remote tracks.
 
 Move over the bottom of the building to reveal playback controls. Controls also appear on keyboard focus, on touch devices, and while paused. Use the seek and volume sliders with the mouse or keyboard; press Space or Enter on the play/pause button.
 
@@ -34,11 +36,12 @@ The current library contains six user-supplied tracks: **Loser**, **Do I Wanna K
 ```sh
 pnpm test
 pnpm lint
+pnpm exec next typegen
 pnpm exec tsc --noEmit
 pnpm build
 ```
 
-The focused tests use Node's built-in test runner and require Node 24 or later. They cover grid geometry, beat detection, frame-rate-independent decay, reduced-motion limits, stable room selection, time formatting, and audio-file validation.
+The focused tests use Node's built-in test runner and require Node 24 or later. They cover grid geometry, beat detection, frame-rate-independent decay, reduced-motion limits, stable room selection, time formatting, audio-file validation, library discovery, and browser security headers. Run `next typegen` before the first standalone type check to generate the route types used by the layout.
 
 ## Assets
 

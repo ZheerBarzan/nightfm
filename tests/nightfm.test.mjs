@@ -160,8 +160,10 @@ describe("player utilities", () => {
     for (const file of [
       { name: "track.mp3", type: "audio/mpeg", size: 1200 },
       { name: "recording", type: "audio/flac", size: 1200 },
+      { name: "recording", type: "audio/ogg; codecs=opus", size: 1200 },
       { name: "TRACK.MP3", type: "", size: 1200 },
       { name: "Track.WaV", type: "", size: 1200 },
+      { name: "track.mp3", type: "application/octet-stream", size: 1200 },
     ]) assert.equal(isAudioFile(file), true, file.name);
   });
 
@@ -169,9 +171,22 @@ describe("player utilities", () => {
     for (const file of [
       { name: "empty.mp3", type: "audio/mpeg", size: 0 },
       { name: "empty.WAV", type: "", size: 0 },
+      { name: "invalid.mp3", type: "audio/mpeg", size: NaN },
       { name: "photo.jpg", type: "image/jpeg", size: 1200 },
+      { name: "document.mp3", type: "text/html", size: 1200 },
+      { name: "document.wav", type: "application/pdf", size: 1200 },
+      { name: "recording", type: "audio/", size: 1200 },
       { name: "track.mp3.exe", type: "application/octet-stream", size: 1200 },
       { name: "unknown", type: "", size: 1200 },
     ]) assert.equal(isAudioFile(file), false, file.name);
+  });
+
+  it("rejects playlists even when identified as audio or given a track extension", () => {
+    for (const [name, type] of [
+      ["stream.m3u8", "audio/mpeg"],
+      ["radio.PLS", "audio/x-scpls"],
+      ["radio.mp3", "audio/x-mpegurl"],
+      ["radio.wav", "audio/mpegurl; charset=UTF-8"],
+    ]) assert.equal(isAudioFile({ name, type, size: 1200 }), false, name);
   });
 });
