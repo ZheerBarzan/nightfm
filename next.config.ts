@@ -16,6 +16,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Local preview addresses from `dev serve`. Development only.
+  allowedDevOrigins: ["**.local.zheerbarzan.dev", "**.batman", "*.local"],
   poweredByHeader: false,
   headers() {
     return [
