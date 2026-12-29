@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { createWindowPainter } from "../src/components/nightfm/window-painter.ts";
+import { getGridLayout } from "../src/components/nightfm/visualizer-math.ts";
 
 const tile = (image) => ({ image, sx: 1, sy: 2, sw: 32, sh: 24 });
 const assets = { dark: tile("dark"), lit: [tile("amber"), tile("blue")] };
@@ -51,4 +52,34 @@ it("redraws the whole grid if zoom puts two windows in a single device pixel", (
   paint(levels, 0.5);
   assert.equal(draws.length, 8);
   assert.deepEqual(fills, [[0, 0, 75, 50], [0, 0, 75, 50]]);
+});
+
+it("clears dense grids without erasing adjacent rooms at fractional scales", () => {
+  for (const [width, height, ratio] of [[390, 844, 0.5], [643, 421, 1.25], [1440, 900, 2]]) {
+    const grid = getGridLayout(width, height);
+    const levels = new Float32Array(grid.cellCount);
+    const fills = [];
+    const draws = [];
+    const context = {
+      canvas: { width: Math.round(width * ratio), height: Math.round(height * ratio) },
+      drawImage: (...args) => draws.push(args),
+      fillRect: (...args) => fills.push(args),
+    };
+    const paint = createWindowPainter(context, assets, Array(grid.cellCount).fill(0), grid, ratio);
+    paint(levels, 0.5);
+    draws.length = fills.length = 0;
+    paint(levels.fill(1), 0.5);
+    paint(levels, 0.5);
+    assert.equal(draws.length, grid.cellCount);
+    assert.equal(fills.length, grid.cellCount);
+    for (const [i, [, , , , , x, y, w, h]] of draws.entries()) {
+      const [left, top, fw, fh] = fills[i].map((n) => Math.round(n * ratio));
+      assert.equal(left, Math.floor(x * ratio));
+      assert.equal(top, Math.floor(y * ratio));
+      assert.equal(left + fw, Math.ceil((x + w) * ratio));
+      assert.equal(top + fh, Math.ceil((y + h) * ratio));
+      if (i >= grid.rows) assert.ok(left >= Math.ceil((draws[i - grid.rows][5] + w) * ratio));
+      if (i % grid.rows) assert.ok(top >= Math.ceil((draws[i - 1][6] + h) * ratio));
+    }
+  }
 });
