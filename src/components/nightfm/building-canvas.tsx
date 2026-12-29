@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { useWindowAssets, type WindowTile } from "./use-window-assets";
+import { useWindowAssets } from "./use-window-assets";
+import { createWindowPainter } from "./window-painter";
 import {
   createSeededRandom,
   FRAME_MS,
@@ -47,16 +48,11 @@ export function BuildingCanvas({ analyserRef, isPlaying, resetKey }: BuildingCan
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reducedMotion = motionQuery.matches;
     let frame = 0;
-    let width = 0;
-    let height = 0;
     let previousTime = 0;
     let previousSample = 0;
     let bins = new Uint8Array(0);
     let layout = getGridLayout(0, 0);
-
-    const drawTile = (tile: WindowTile, x: number, y: number) => {
-      context.drawImage(tile.image, tile.sx, tile.sy, tile.sw, tile.sh, x, y, layout.cellW, layout.cellH);
-    };
+    let paint: ReturnType<typeof createWindowPainter>;
 
     const lightRandom = (count: number) => {
       for (let burst = 0; burst < count; burst++) {
@@ -93,21 +89,13 @@ export function BuildingCanvas({ analyserRef, isPlaying, resetKey }: BuildingCan
         lightRandom(burst);
       }
 
-      context.fillStyle = "#000";
-      context.fillRect(0, 0, width, height);
       const decay = getDecay(elapsed, reducedMotion);
       let active = false;
-
-      for (let column = 0; column < layout.cols; column++) {
-        for (let row = 0; row < layout.rows; row++) {
-          const index = column * layout.rows + row;
-          brightness[index] *= decay;
-          const lit = brightness[index] > LIT_THRESHOLD;
-          active ||= lit;
-          const tile = lit ? assets.lit[roomSeeds[index] % assets.lit.length] ?? assets.dark : assets.dark;
-          drawTile(tile, layout.x + column * (layout.cellW + layout.gap), layout.y + row * (layout.cellH + layout.gap));
-        }
+      for (let index = 0; index < layout.cellCount; index++) {
+        brightness[index] *= decay;
+        active ||= brightness[index] > LIT_THRESHOLD;
       }
+      paint(brightness, LIT_THRESHOLD);
 
       if (playingRef.current || active) frame = window.requestAnimationFrame(render);
     };
@@ -120,15 +108,14 @@ export function BuildingCanvas({ analyserRef, isPlaying, resetKey }: BuildingCan
     };
 
     const resize = () => {
-      const bounds = canvas.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
+      const { width, height } = canvas.getBoundingClientRect();
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.imageSmoothingEnabled = true;
       layout = getGridLayout(width, height);
+      paint = createWindowPainter(context, assets, roomSeeds, layout, pixelRatio);
       start();
     };
 
@@ -162,6 +149,7 @@ export function BuildingCanvas({ analyserRef, isPlaying, resetKey }: BuildingCan
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    canvas.addEventListener("contextrestored", resize);
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", visibility);
     motionQuery.addEventListener("change", motion);
@@ -171,6 +159,7 @@ export function BuildingCanvas({ analyserRef, isPlaying, resetKey }: BuildingCan
       controlsRef.current = null;
       window.cancelAnimationFrame(frame);
       observer.disconnect();
+      canvas.removeEventListener("contextrestored", resize);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", visibility);
       motionQuery.removeEventListener("change", motion);
