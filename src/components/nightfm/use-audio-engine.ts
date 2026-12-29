@@ -218,12 +218,21 @@ export function useAudioEngine(initialTrack?: InitialTrack): AudioEngine {
       }
       frame = requestAnimationFrame(tick);
     };
+    // "play" means the user can pause, but media time may still be frozen.
     const handlePlay = () => {
+      if (audio.paused) return;
       setIsPlaying(true);
+      setIsLoading(true);
+      cancelAnimationFrame(frame);
+    };
+    const handlePlaying = () => {
+      // A queued event can arrive after a pause or source change.
+      if (audio.paused || audio.error || audio.readyState < audio.HAVE_FUTURE_DATA) return;
+      setIsPlaying(true);
+      setIsLoading(false);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(tick);
     };
-    const handlePlaying = () => setIsLoading(false);
     const handlePause = () => {
       setIsPlaying(false);
       setIsLoading(false);
@@ -233,7 +242,11 @@ export function useAudioEngine(initialTrack?: InitialTrack): AudioEngine {
     const handleMetadata = () => {
       setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
     };
-    const handleWaiting = () => setIsLoading(!audio.paused);
+    const handleWaiting = () => {
+      cancelAnimationFrame(frame);
+      setIsLoading(!audio.paused);
+      updateProgress();
+    };
     const handleError = () => {
       const mediaError = audio.error;
       if (!mediaError || mediaError.code === MediaError.MEDIA_ERR_ABORTED) return;

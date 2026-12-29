@@ -95,7 +95,7 @@ export function NightFM({ tracks }: { tracks: readonly LibraryTrack[] }) {
       setDragging(false);
       loadFile(event.dataTransfer.files[0]);
     }}>
-      <BuildingCanvas analyserRef={analyserRef} isPlaying={isPlaying} resetKey={`${audioUrl ?? ""}:${seekGeneration}`} />
+      <BuildingCanvas analyserRef={analyserRef} isPlaying={isPlaying && !isLoading} resetKey={`${audioUrl ?? ""}:${seekGeneration}`} />
       <input ref={fileRef} type="file" accept="audio/*,.mp3,.wav" hidden aria-label="Choose an audio file" onChange={(event) => {
         loadFile(event.target.files?.[0]);
         event.target.value = "";
