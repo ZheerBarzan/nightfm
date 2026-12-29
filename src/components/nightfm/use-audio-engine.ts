@@ -211,9 +211,13 @@ export function useAudioEngine(initialTrack?: InitialTrack): AudioEngine {
     const updateProgress = () => {
       setProgress(Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
     };
+    // Media events can continue while a hidden tab's animation frames stop.
+    const updateVisibleProgress = () => {
+      if (!document.hidden) updateProgress();
+    };
     const tick = (time: number) => {
       if (time - lastProgressUpdate >= 100) {
-        updateProgress();
+        updateVisibleProgress();
         lastProgressUpdate = time;
       }
       frame = requestAnimationFrame(tick);
@@ -252,7 +256,8 @@ export function useAudioEngine(initialTrack?: InitialTrack): AudioEngine {
     audio.addEventListener("ended", handlePause);
     audio.addEventListener("loadedmetadata", handleMetadata);
     audio.addEventListener("durationchange", handleMetadata);
-    audio.addEventListener("timeupdate", updateProgress);
+    audio.addEventListener("timeupdate", updateVisibleProgress);
+    document.addEventListener("visibilitychange", updateVisibleProgress);
     audio.addEventListener("waiting", handleWaiting);
     audio.addEventListener("error", handleError);
 
@@ -275,7 +280,8 @@ export function useAudioEngine(initialTrack?: InitialTrack): AudioEngine {
       audio.removeEventListener("ended", handlePause);
       audio.removeEventListener("loadedmetadata", handleMetadata);
       audio.removeEventListener("durationchange", handleMetadata);
-      audio.removeEventListener("timeupdate", updateProgress);
+      audio.removeEventListener("timeupdate", updateVisibleProgress);
+      document.removeEventListener("visibilitychange", updateVisibleProgress);
       audio.removeEventListener("waiting", handleWaiting);
       audio.removeEventListener("error", handleError);
       audio.pause();
