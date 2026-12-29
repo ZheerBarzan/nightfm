@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { BuildingCanvas } from "./building-canvas";
 import { DropOverlay } from "./drop-overlay";
 import { Icon } from "./icon";
@@ -29,8 +29,11 @@ export function NightFM({ tracks }: { tracks: readonly LibraryTrack[] }) {
     setVolume, clearError,
   } = useAudioEngine(defaultTrack ? { src: defaultTrack.src, name: trackLabel(defaultTrack) } : undefined);
   const error = fileError || playbackError;
-  const trackIndex = tracks.findIndex((track) => track.src === audioUrl);
-  const activeTrack = tracks[trackIndex];
+  // Memoizing just the number lets React Compiler repeat the scan on progress updates.
+  const { trackIndex, activeTrack } = useMemo(() => {
+    const trackIndex = tracks.findIndex((track) => track.src === audioUrl);
+    return { trackIndex, activeTrack: tracks[trackIndex] };
+  }, [tracks, audioUrl]);
 
   useEffect(() => {
     if (!isLibraryOpen && focusPlayerRef.current) {
