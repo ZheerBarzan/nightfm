@@ -19,7 +19,7 @@ it("polls progress only while media is advancing and never duplicates the loop",
 
   // Mount the hook against a synthetic audio element without a browser.
   const audio = Object.assign(new EventTarget(), {
-    paused: false, currentTime: 0, readyState: 0, HAVE_FUTURE_DATA: 3,
+    paused: false, currentTime: 0, duration: 60, readyState: 0, HAVE_FUTURE_DATA: 3,
     pause() {}, removeAttribute() {}, load() {},
   });
   let mount;
@@ -45,8 +45,15 @@ it("polls progress only while media is advancing and never duplicates the loop",
   frames.delete(key);
   tick(120);
   assert.equal(frames.size, 1);
+  send("stalled"); // Playback can continue from the existing buffer.
+  assert.equal(frames.size, 1);
+  audio.readyState = 2;
   send("waiting");
+  player.seek(25);
+  send("timeupdate");
+  assert.equal(audio.currentTime, 25);
   assert.equal(frames.size, 0);
+  audio.readyState = 4;
   send("playing");
   assert.equal(frames.size, 1);
 
@@ -60,6 +67,14 @@ it("polls progress only while media is advancing and never duplicates the loop",
   send("playing"); // A track switch invalidated the previous source.
   assert.equal(frames.size, 0);
   audio.readyState = 4;
+  send("playing");
+  assert.equal(frames.size, 1);
+  send("waiting");
+  audio.error = { code: 2 };
+  send("playing"); // Ignore a late event while the resource has failed.
+  assert.equal(frames.size, 0);
+  audio.error = null;
+  send("play");
   send("playing");
   assert.equal(frames.size, 1);
   cleanup();
