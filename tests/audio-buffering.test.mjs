@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 const React = createRequire(import.meta.url)("react");
 
 it("polls progress only while media is advancing and never duplicates the loop", async (t) => {
+  globalThis.document = Object.assign(new EventTarget(), { hidden: false });
   const frames = new Map();
   let id = 0;
   globalThis.requestAnimationFrame = (tick) => {
@@ -13,6 +14,7 @@ it("polls progress only while media is advancing and never duplicates the loop",
   };
   globalThis.cancelAnimationFrame = (key) => frames.delete(key);
   t.after(() => {
+    delete globalThis.document;
     delete globalThis.requestAnimationFrame;
     delete globalThis.cancelAnimationFrame;
   });
